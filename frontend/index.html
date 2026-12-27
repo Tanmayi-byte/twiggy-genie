@@ -10,7 +10,7 @@
 let token='', suggestions=[];
 const $=id=>document.getElementById(id);
 function bubble(t,who='bot'){let d=document.createElement('div');d.className='bubble '+who;d.textContent=t;$('chat').appendChild(d);$('chat').scrollTop=99999}
-async function api(path,method='GET',body=null){let r=await fetch('http://127.0.0.1:8000'+path,{method,headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:body?JSON.stringify(body):null});let j=await r.json();if(!r.ok)throw Error(j.detail||'Request failed');return j}
+async function api(path,method='GET',body=null){let r=await fetch('http://twiggy-genie-hlp2.onrender.com'+path,{method,headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:body?JSON.stringify(body):null});let j=await r.json();if(!r.ok)throw Error(j.detail||'Request failed');return j}
 async function init(){let p={diet:$('diet').value,city:$('city').value,allergens:[],budget:500};token=(await fetch('http://127.0.0.1:8000/api/eval/token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)}).then(r=>r.json())).token}
 async function send(){let m=$('message').value.trim();if(!m)return;$('message').value='';bubble(m,'me');try{if(!token)await init();let profile=await api('/api/profile');profile.diet=$('diet').value;profile.city=$('city').value;profile.allergens=$('allergens').value.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);await api('/api/profile','PUT',profile);
 let resp=await api('/api/assistant','POST',{message:m});suggestions=resp.suggestions||[];$('trace').textContent='Tool trace: search_restaurants → get_menu → guardrail_check';bubble(resp.reply);
